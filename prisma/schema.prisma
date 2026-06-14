@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  name      String
+  role      String
+  color     String
+  tasks     Task[]
+  createdAt DateTime @default(now())
+}
+
+// status:   BACKLOG | IN_PROGRESS | IN_REVIEW | DONE | CANCELLED
+// priority: LOW | MEDIUM | HIGH | CRITICAL
+// quadrant: DO_NOW | SCHEDULE | DELEGATE | ELIMINATE | null
+model Task {
+  id          String      @id @default(cuid())
+  title       String
+  description String?
+  status      String      @default("BACKLOG")
+  priority    String      @default("MEDIUM")
+  quadrant    String?
+  assigneeId  String?
+  assignee    TeamMember? @relation(fields: [assigneeId], references: [id])
+  dueDate     DateTime?
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
